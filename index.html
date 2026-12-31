@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PelaoApp · Correo confirmado</title>
+  <style>
+    :root {
+      --emerald: #10b981;
+      --mint-pill: #e7f5ee;
+      --surface: #f6fbf8;
+      --ink: #0b2b22;
+      --muted: rgba(11, 43, 34, 0.72);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--emerald);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink);
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 32px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(11, 43, 34, 0.18);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--mint-pill);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    p {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .steps {
+      text-align: left;
+      background: var(--mint-pill);
+      border-radius: 20px;
+      padding: 16px 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+    .steps strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+    .foot {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">PelaoApp · USD/VES</div>
+    <h1>¡Correo verificado!</h1>
+    <p>Tu cuenta ya está confirmada. No necesitas hacer nada más en esta pestaña.</p>
+
+    <div class="steps">
+      <strong>Cómo continuar:</strong>
+      1. Vuelve a <b>PelaoApp</b> (en tu PC o celular).<br />
+      2. Inicia sesión con el correo y la contraseña que registraste.<br />
+      3. Si es tu primera vez, completa el onboarding y listo.
+    </div>
+
+    <div class="foot">Ya puedes cerrar esta ventana de forma segura.</div>
+  </main>
+</body>
+</html>
