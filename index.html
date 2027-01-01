@@ -12,7 +12,7 @@
       --ink: #0b2b22;
       --muted: rgba(11, 43, 34, 0.72);
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -78,17 +78,56 @@
 <body>
   <main class="card">
     <div class="badge">PelaoApp · USD/VES</div>
-    <h1>¡Correo verificado!</h1>
-    <p>Tu cuenta ya está confirmada. No necesitas hacer nada más en esta pestaña.</p>
+    <h1 id="title">¡Correo verificado!</h1>
+    <p id="message">Tu cuenta ya está confirmada. No necesitas hacer nada más en esta pestaña.</p>
 
-    <div class="steps">
+    <div class="steps" id="steps">
       <strong>Cómo continuar:</strong>
       1. Vuelve a <b>PelaoApp</b> (en tu PC o celular).<br />
       2. Inicia sesión con el correo y la contraseña que registraste.<br />
       3. Si es tu primera vez, completa el onboarding y listo.
     </div>
 
-    <div class="foot">Ya puedes cerrar esta ventana de forma segura.</div>
+    <div class="foot" id="foot">Ya puedes cerrar esta ventana de forma segura.</div>
   </main>
+
+  <script>
+    (function () {
+      const raw = window.location.hash + '&' + window.location.search;
+      const params = new URLSearchParams(raw.replace(/^[#?&]+/, ''));
+      const type = params.get('type');
+      const errorDesc = params.get('error_description');
+
+      const titleEl = document.getElementById('title');
+      const msgEl = document.getElementById('message');
+      const stepsEl = document.getElementById('steps');
+      const footEl = document.getElementById('foot');
+
+      if (errorDesc) {
+        document.title = 'PelaoApp · Enlace inválido';
+        titleEl.textContent = 'Enlace vencido o inválido';
+        msgEl.textContent = 'Este enlace ya expiró o fue usado. Solicita uno nuevo desde PelaoApp.';
+        stepsEl.innerHTML =
+          '<strong>Cómo continuar:</strong>' +
+          '1. Vuelve a <b>PelaoApp</b>.<br />' +
+          '2. Toca <b>¿Olvidaste tu contraseña?</b> o <b>Reenviar correo</b>.<br />' +
+          '3. Abre el enlace más reciente antes de que venza.';
+        footEl.textContent = 'Puedes cerrar esta ventana de forma segura.';
+        return;
+      }
+
+      if (type === 'recovery' || raw.includes('recovery')) {
+        document.title = 'PelaoApp · Recuperar contraseña';
+        titleEl.textContent = 'Enlace de recuperación listo';
+        msgEl.textContent = 'Validamos tu solicitud. Ahora debes crear tu nueva contraseña en PelaoApp.';
+        stepsEl.innerHTML =
+          '<strong>Cómo continuar:</strong>' +
+          '1. Vuelve a <b>PelaoApp</b> (en tu PC o celular).<br />' +
+          '2. Si no te abre automáticamente la pantalla de <b>Nueva contraseña</b>, revisa tu sesión activa en la app.<br />' +
+          '3. Guarda tu nueva clave e inicia sesión.';
+        footEl.textContent = 'No compartas este enlace con nadie.';
+      }
+    })();
+  </script>
 </body>
 </html>
