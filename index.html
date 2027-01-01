@@ -62,11 +62,33 @@
       padding: 16px 18px;
       font-size: 13.5px;
       line-height: 1.55;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .steps strong {
       display: block;
       margin-bottom: 6px;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--emerald);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--mint-pill);
     }
     .foot {
       font-size: 12px;
@@ -88,20 +110,28 @@
       3. Si es tu primera vez, completa el onboarding y listo.
     </div>
 
+    <div class="actions" id="actions" style="display:none;">
+      <button class="btn secondary" type="button" id="copyCodeBtn">Copiar código de recuperación</button>
+    </div>
+
     <div class="foot" id="foot">Ya puedes cerrar esta ventana de forma segura.</div>
   </main>
 
   <script>
     (function () {
-      const raw = window.location.hash + '&' + window.location.search;
-      const params = new URLSearchParams(raw.replace(/^[#?&]+/, ''));
-      const type = params.get('type');
-      const errorDesc = params.get('error_description');
+      const searchParams = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+
+      const code = searchParams.get('code') || hashParams.get('code');
+      const type = searchParams.get('type') || hashParams.get('type');
+      const errorDesc = searchParams.get('error_description') || hashParams.get('error_description');
 
       const titleEl = document.getElementById('title');
       const msgEl = document.getElementById('message');
       const stepsEl = document.getElementById('steps');
       const footEl = document.getElementById('foot');
+      const actionsEl = document.getElementById('actions');
+      const copyBtn = document.getElementById('copyCodeBtn');
 
       if (errorDesc) {
         document.title = 'PelaoApp · Enlace inválido';
@@ -116,16 +146,30 @@
         return;
       }
 
-      if (type === 'recovery' || raw.includes('recovery')) {
+      if (type === 'recovery' || Boolean(code)) {
         document.title = 'PelaoApp · Recuperar contraseña';
         titleEl.textContent = 'Enlace de recuperación listo';
-        msgEl.textContent = 'Validamos tu solicitud. Ahora debes crear tu nueva contraseña en PelaoApp.';
+        msgEl.textContent = code
+          ? 'Se recibió un código de recuperación. Para cambiar tu clave, el enlace debe abrirse en el mismo entorno donde está tu sesión de PelaoApp.'
+          : 'Validamos tu solicitud. Ahora debes crear tu nueva contraseña en PelaoApp.';
         stepsEl.innerHTML =
           '<strong>Cómo continuar:</strong>' +
-          '1. Vuelve a <b>PelaoApp</b> (en tu PC o celular).<br />' +
-          '2. Si no te abre automáticamente la pantalla de <b>Nueva contraseña</b>, revisa tu sesión activa en la app.<br />' +
-          '3. Guarda tu nueva clave e inicia sesión.';
+          '1. En <b>PC (Chrome)</b>, prueba apuntando el redirect de recuperación a tu URL de desarrollo/web de PelaoApp.<br />' +
+          '2. En <b>Android</b>, configura App Links / deep link para que el enlace abra PelaoApp directo.<br />' +
+          '3. Completa <b>Nueva contraseña</b> e inicia sesión.';
         footEl.textContent = 'No compartas este enlace con nadie.';
+
+        if (code) {
+          actionsEl.style.display = 'flex';
+          copyBtn.addEventListener('click', async function () {
+            try {
+              await navigator.clipboard.writeText(code);
+              copyBtn.textContent = 'Código copiado';
+            } catch (_) {
+              copyBtn.textContent = 'Código: ' + code.slice(0, 8) + '...';
+            }
+          });
+        }
       }
     })();
   </script>
