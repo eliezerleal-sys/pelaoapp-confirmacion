@@ -175,7 +175,7 @@
   <script>
     (async function () {
       const SUPABASE_URL = 'https://iztfooxzkxbrhrcgbgka.supabase.co';
-      const SUPABASE_ANON_KEY = 'TU_ANON_KEY_AQUI';
+      const SUPABASE_ANON_KEY = 'sb_publishable_YlzwKF2QTItWEeffsF7IAQ_gC0QycDd';
 
       const searchParams = new URLSearchParams(window.location.search);
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
@@ -234,7 +234,7 @@
       titleEl.textContent = 'Nueva contraseña';
       stepsEl.classList.add('hidden');
 
-      if (!window.supabase || SUPABASE_ANON_KEY === 'TU_ANON_KEY_AQUI') {
+      if (!window.supabase || SUPABASE_ANON_KEY === 'sb_publishable_YlzwKF2QTItWEeffsF7IAQ_gC0QycDd') {
         msgEl.textContent = 'Falta configurar SUPABASE_ANON_KEY en index.html para habilitar el cambio aquí.';
         footEl.textContent = 'Copia el código si necesitas depurar.';
         return;
