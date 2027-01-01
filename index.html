@@ -180,6 +180,7 @@
       const searchParams = new URLSearchParams(window.location.search);
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
 
+      const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash');
       const code = searchParams.get('code') || hashParams.get('code');
       const type = searchParams.get('type') || hashParams.get('type');
       const errorDesc = searchParams.get('error_description') || hashParams.get('error_description');
@@ -200,14 +201,15 @@
         msgBox.className = 'msg ' + (isErr ? 'err' : 'ok');
       };
 
-      if (code) {
+      const debugCode = code || tokenHash;
+      if (debugCode) {
         actionsEl.style.display = 'flex';
         copyBtn.addEventListener('click', async function () {
           try {
-            await navigator.clipboard.writeText(code);
+            await navigator.clipboard.writeText(debugCode);
             copyBtn.textContent = 'Código copiado';
           } catch (_) {
-            copyBtn.textContent = 'Código: ' + code.slice(0, 8) + '...';
+            copyBtn.textContent = 'Código: ' + debugCode.slice(0, 8) + '...';
           }
         });
       }
@@ -225,7 +227,11 @@
         return;
       }
 
-      const hasRecoveryHint = type === 'recovery' || Boolean(code) || window.location.hash.includes('recovery');
+      const hasRecoveryHint =
+        type === 'recovery' ||
+        Boolean(tokenHash) ||
+        Boolean(code) ||
+        window.location.hash.includes('recovery');
       if (!hasRecoveryHint) {
         return;
       }
@@ -249,7 +255,13 @@
       });
 
       try {
-        if (code) {
+        if (tokenHash && type === 'recovery') {
+          const { error } = await client.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'recovery',
+          });
+          if (error) throw error;
+        } else if (code) {
           const { error } = await client.auth.exchangeCodeForSession(code);
           if (error) throw error;
         }
