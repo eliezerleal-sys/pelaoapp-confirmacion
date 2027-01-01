@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PelaoApp · Correo confirmado</title>
+  <title>PelaoApp · Recuperar contraseña</title>
   <style>
     :root {
       --emerald: #10b981;
@@ -55,6 +55,29 @@
       line-height: 1.5;
       color: var(--muted);
     }
+    .field {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 6px 8px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      background: var(--mint-pill);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--emerald);
+    }
     .steps {
       text-align: left;
       background: var(--mint-pill);
@@ -72,36 +95,63 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .btn {
       display: inline-block;
       width: 100%;
-      padding: 12px 16px;
+      padding: 13px 16px;
       border-radius: 999px;
       border: 0;
       background: var(--emerald);
       color: var(--ink);
       font-weight: 800;
-      font-size: 14px;
+      font-size: 14.5px;
       text-decoration: none;
       cursor: pointer;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
     .btn.secondary {
       background: var(--mint-pill);
     }
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 18px;
+    }
+    .ok { color: #065f46; }
+    .err { color: #991b1b; }
+    .hidden { display: none; }
     .foot {
       font-size: 12px;
       color: var(--muted);
       font-weight: 600;
+      margin-top: 6px;
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <main class="card">
     <div class="badge">PelaoApp · USD/VES</div>
     <h1 id="title">¡Correo verificado!</h1>
     <p id="message">Tu cuenta ya está confirmada. No necesitas hacer nada más en esta pestaña.</p>
+
+    <form id="resetForm" class="hidden">
+      <div class="field">
+        <label for="pass1">Contraseña nueva</label>
+        <input id="pass1" type="password" minlength="8" required placeholder="Mínimo 8 caracteres" />
+      </div>
+      <div class="field">
+        <label for="pass2">Confirmar contraseña</label>
+        <input id="pass2" type="password" minlength="8" required placeholder="Repite tu contraseña" />
+      </div>
+      <button class="btn" id="saveBtn" type="submit">Guardar contraseña</button>
+    </form>
 
     <div class="steps" id="steps">
       <strong>Cómo continuar:</strong>
@@ -114,11 +164,19 @@
       <button class="btn secondary" type="button" id="copyCodeBtn">Copiar código de recuperación</button>
     </div>
 
+    <div id="doneBox" class="hidden">
+      <button class="btn" type="button" id="closeBtn">Listo, ya puedes volver a PelaoApp</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
     <div class="foot" id="foot">Ya puedes cerrar esta ventana de forma segura.</div>
   </main>
 
   <script>
-    (function () {
+    (async function () {
+      const SUPABASE_URL = 'https://iztfooxzkxbrhrcgbgka.supabase.co';
+      const SUPABASE_ANON_KEY = 'TU_ANON_KEY_AQUI';
+
       const searchParams = new URLSearchParams(window.location.search);
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
 
@@ -132,6 +190,27 @@
       const footEl = document.getElementById('foot');
       const actionsEl = document.getElementById('actions');
       const copyBtn = document.getElementById('copyCodeBtn');
+      const formEl = document.getElementById('resetForm');
+      const doneBox = document.getElementById('doneBox');
+      const msgBox = document.getElementById('msg');
+      const saveBtn = document.getElementById('saveBtn');
+
+      const setMsg = (text, isErr = false) => {
+        msgBox.textContent = text;
+        msgBox.className = 'msg ' + (isErr ? 'err' : 'ok');
+      };
+
+      if (code) {
+        actionsEl.style.display = 'flex';
+        copyBtn.addEventListener('click', async function () {
+          try {
+            await navigator.clipboard.writeText(code);
+            copyBtn.textContent = 'Código copiado';
+          } catch (_) {
+            copyBtn.textContent = 'Código: ' + code.slice(0, 8) + '...';
+          }
+        });
+      }
 
       if (errorDesc) {
         document.title = 'PelaoApp · Enlace inválido';
@@ -146,31 +225,86 @@
         return;
       }
 
-      if (type === 'recovery' || Boolean(code)) {
-        document.title = 'PelaoApp · Recuperar contraseña';
-        titleEl.textContent = 'Enlace de recuperación listo';
-        msgEl.textContent = code
-          ? 'Se recibió un código de recuperación. Para cambiar tu clave, el enlace debe abrirse en el mismo entorno donde está tu sesión de PelaoApp.'
-          : 'Validamos tu solicitud. Ahora debes crear tu nueva contraseña en PelaoApp.';
-        stepsEl.innerHTML =
-          '<strong>Cómo continuar:</strong>' +
-          '1. En <b>PC (Chrome)</b>, prueba apuntando el redirect de recuperación a tu URL de desarrollo/web de PelaoApp.<br />' +
-          '2. En <b>Android</b>, configura App Links / deep link para que el enlace abra PelaoApp directo.<br />' +
-          '3. Completa <b>Nueva contraseña</b> e inicia sesión.';
-        footEl.textContent = 'No compartas este enlace con nadie.';
-
-        if (code) {
-          actionsEl.style.display = 'flex';
-          copyBtn.addEventListener('click', async function () {
-            try {
-              await navigator.clipboard.writeText(code);
-              copyBtn.textContent = 'Código copiado';
-            } catch (_) {
-              copyBtn.textContent = 'Código: ' + code.slice(0, 8) + '...';
-            }
-          });
-        }
+      const hasRecoveryHint = type === 'recovery' || Boolean(code) || window.location.hash.includes('recovery');
+      if (!hasRecoveryHint) {
+        return;
       }
+
+      document.title = 'PelaoApp · Recuperar contraseña';
+      titleEl.textContent = 'Nueva contraseña';
+      stepsEl.classList.add('hidden');
+
+      if (!window.supabase || SUPABASE_ANON_KEY === 'TU_ANON_KEY_AQUI') {
+        msgEl.textContent = 'Falta configurar SUPABASE_ANON_KEY en index.html para habilitar el cambio aquí.';
+        footEl.textContent = 'Copia el código si necesitas depurar.';
+        return;
+      }
+
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          flowType: 'pkce',
+          detectSessionInUrl: true,
+          persistSession: true,
+        },
+      });
+
+      try {
+        if (code) {
+          const { error } = await client.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+        }
+
+        const { data: { session } } = await client.auth.getSession();
+        if (!session) {
+          titleEl.textContent = 'Enlace de recuperación listo';
+          msgEl.textContent = 'No se pudo abrir sesión automáticamente en este navegador. Intenta pedir un enlace nuevo.';
+          stepsEl.classList.remove('hidden');
+          footEl.textContent = 'No compartas este enlace con nadie.';
+          return;
+        }
+
+        msgEl.textContent = 'Escribe tu nueva contraseña para ' + (session.user.email || 'tu cuenta') + '.';
+        footEl.textContent = 'Al guardar, cerraremos esta sesión temporal.';
+        formEl.classList.remove('hidden');
+      } catch (err) {
+        titleEl.textContent = 'No se pudo validar el enlace';
+        msgEl.textContent = 'Pide un enlace nuevo desde PelaoApp e inténtalo de inmediato.';
+        stepsEl.classList.remove('hidden');
+        setMsg(err.message || 'Error al procesar el enlace', true);
+      }
+
+      formEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const p1 = document.getElementById('pass1').value;
+        const p2 = document.getElementById('pass2').value;
+
+        if (p1.length < 8) return setMsg('Usa al menos 8 caracteres.', true);
+        if (p1 !== p2) return setMsg('Las contraseñas no coinciden.', true);
+
+        saveBtn.disabled = true;
+        setMsg('Guardando contraseña...');
+
+        try {
+          const { error } = await client.auth.updateUser({ password: p1 });
+          if (error) throw error;
+
+          await client.auth.signOut();
+          formEl.classList.add('hidden');
+          actionsEl.style.display = 'none';
+          titleEl.textContent = '¡Contraseña actualizada!';
+          msgEl.textContent = 'Vuelve a PelaoApp (en Chrome o Android), entra a Iniciar sesión y teclea tu clave nueva.';
+          doneBox.classList.remove('hidden');
+          footEl.textContent = 'Ya puedes cerrar esta ventana de forma segura.';
+          setMsg('');
+        } catch (err) {
+          setMsg(err.message || 'No se pudo actualizar la contraseña.', true);
+          saveBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        window.close();
+      });
     })();
   </script>
 </body>
