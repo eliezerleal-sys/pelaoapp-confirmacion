@@ -234,7 +234,7 @@
       titleEl.textContent = 'Nueva contraseña';
       stepsEl.classList.add('hidden');
 
-      if (!window.supabase || SUPABASE_ANON_KEY === 'sb_publishable_YlzwKF2QTItWEeffsF7IAQ_gC0QycDd') {
+      if (!window.supabase || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes('TU_ANON_KEY')) {
         msgEl.textContent = 'Falta configurar SUPABASE_ANON_KEY en index.html para habilitar el cambio aquí.';
         footEl.textContent = 'Copia el código si necesitas depurar.';
         return;
